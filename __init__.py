@@ -8,14 +8,8 @@ import sys
 import re
 import logging
 
-YEAR_KEY = "YEAR"
-MONTH_KEY="MONTH"
-DAY_KEY="DAY"
-HOUR_KEY="HOUR"
-MINUTE_KEY="MINUTE"
-SECOND_KEY="SECONDE"
-MICROSECOND_KEY="MICRO_SECOND"
-TIME_ZONE_KEY = "TIMZ_ZONE"
+FROM_DATE_KEY = "FROM_DATE_TIME"
+TO_DATE_KEY = "TO_DATE_TIME"
 LOG_FILE_PATH_KEY = "LOG_FILE_PATH"
 LOG_LEVEL_KEY = "LOG_LEVEL"
 
@@ -26,17 +20,17 @@ LOG_LEVEL_KEY = "LOG_LEVEL"
 def getArgs(argv):
     rest = {}
     for arg in argv:
-        entryArg = arg.split("=")
-        if(len(entryArg) != 2):
+        enty_arg = arg.split("=")
+        if(len(enty_arg) != 2):
             raise "arguments errors"
-        rest[entryArg[0].strip()] = entryArg[1].strip()
+        rest[enty_arg[0].strip()] = enty_arg[1].strip()
     return rest
 
 """ 
 @description:
 @param logLevel: 
 """
-def switchLogLevel(logLevel):
+def switchLogLevel(log_level_str):
     switcher = {
         "DEBUG": logging.DEBUG,
         "INFO": logging.INFO,
@@ -44,18 +38,24 @@ def switchLogLevel(logLevel):
         "ERROR": logging.ERROR,
         "CRITICAL":  logging.CRITICAL,
     }
-    return switcher.get(logLevel, logging.DEBUG)
+    return switcher.get(log_level_str, logging.DEBUG)
 
+""" 
+@description:
+@param key: 
+"""
+def checkKey(key):
+    return True if (key in args and args[key] != None ) else False
 
 argv = sys.argv[1:]
 args = getArgs(argv)
 
-logFilePath = args[LOG_FILE_PATH_KEY] if (LOG_FILE_PATH_KEY in args and args[LOG_FILE_PATH_KEY] != None ) else "connect-loader-mt5.log"
-logLevel = args[LOG_LEVEL_KEY] if (LOG_LEVEL_KEY in args and args[LOG_LEVEL_KEY] != None ) else "INFO"
+log_file_path = args[LOG_FILE_PATH_KEY] if (checkKey(LOG_FILE_PATH_KEY)) else "connect-loader-mt5.log"
+log_level = args[LOG_LEVEL_KEY] if (checkKey(LOG_LEVEL_KEY)) else "INFO"
 
 logging.basicConfig(
-    filename=logFilePath,
-    level=switchLogLevel(logLevel),
+    filename=log_file_path,
+    level=switchLogLevel(log_level),
     format='%(levelname)s:[%(asctime)s]: %(message)s', 
     datefmt='%m/%d/%Y-%I:%M:%S-%p')
 
@@ -69,6 +69,7 @@ logging.basicConfig(
 @param BROCKER_SERVER: 
 """
 def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
+    logging.debug("\n")
     logging.debug("========== START connect() ==========")
     if not mt5.initialize(login=COMPTE_ID, 
         server=BROCKER_SERVER,
@@ -77,7 +78,7 @@ def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
         ERROR_MSG = "FAIL TO CONNECT INITIALIZE, ERROR CODE ==> "+mt5.last_error()
         logging.error(ERROR_MSG)
         raise ERROR_MSG
-    logging.debug("========== END connect() ==========")
+    logging.debug("========== END connect() ==========\n")
     logging.info("CONNECTION SUCCESS")
     return True
 
@@ -94,22 +95,79 @@ def parseIntArg(args, arg_key, defaultVal):
 
 """
 @description:
+@param dateArg: 
+"""
+def parseDatetimeStr(date_time_str):
+    logging.debug("\n")
+    logging.debug("========== START parseDateArg() ==========")
+    END_FUNC_MSG = "========== END parseDateArg() ==========\n"
+    rest={}
+    ERROR_MSG = "Datetimz string format error => {date_time_str}  ".format(date_time_str=date_time_str)
+    logging.debug("strat parsing ...")
+    datetime = date_time_str.split("|")
+    if(len(datetime) != 1 and len(datetime) != 2 and len(datetime) != 3):
+        logging.critical(ERROR_MSG)
+        raise ERROR_MSG
+    logging.debug("parse date ...")
+    date = datetime[0].split("/")
+    if(len(date) == 0) :
+        YEAR_ERROR_MSG = "YEAR must be in args keys in ==> {date_time_str}  ".format(date_time_str=date_time_str)
+        logging.critical(YEAR_ERROR_MSG)
+        raise ERROR_MSG
+    
+    if(len(date) > 3) :
+        logging.critical(ERROR_MSG)
+        raise ERROR_MSG
+    rest['year'] = int(date[0])
+    
+    if(len(date) != 3):
+        logging.critical(ERROR_MSG)
+        raise ERROR_MSG
+    rest['month'] = int(date[1])
+    rest['day'] = int(date[2])
+    logging.debug("parse time ...")
+    if(len(datetime) == 1) :
+        logging.debug(END_FUNC_MSG)
+        return rest
+
+    time = datetime[1].split(":")
+    if(len(time) != 3):
+        logging.critical(ERROR_MSG)
+        raise ERROR_MSG
+    
+    rest['hour'] = int(time[0])
+    rest['minute'] = int(time[1])
+    rest['second'] = int(time[2])
+    
+    if(len(datetime) == 2) :
+        logging.debug(END_FUNC_MSG)
+        return rest
+    logging.debug("parse tz ...")
+
+    rest['tz'] = datetime[2]
+    logging.debug("parseDateArg() rest => {rest} ".format(rest = rest))
+    logging.debug(END_FUNC_MSG)
+    return rest
+
+"""
+@description:
 @param args: 
 """
-def getDatatimeInArgs(args):
-    logging.debug("========== START getDatatimeInArgs() ==========")
-    year = parseIntArg(args, YEAR_KEY, 0)
+def objToDatatime(args):
+    logging.debug("\n")
+    logging.debug("========== START objToDatatime() ==========")
+    year = parseIntArg(args, 'year', 0)
     if(year == 0 ):
         ERROR_MSG = "YEAR must be in args keys in ==> {args}  ".format(args=args)
         logging.critical(ERROR_MSG)
         raise ERROR_MSG
-    month = parseIntArg(args, MONTH_KEY, 1)
-    day = parseIntArg(args, DAY_KEY, 1)
-    hour = parseIntArg(args, HOUR_KEY, 0)
-    minute = parseIntArg(args, MINUTE_KEY, 0)
-    second = parseIntArg(args, SECOND_KEY, 0)
-    microsecond = parseIntArg(args, MICROSECOND_KEY, 0)
-    tz= args[TIME_ZONE_KEY] if (TIME_ZONE_KEY in args and args[TIME_ZONE_KEY] != None ) else "Etc/UTC"
+    month = parseIntArg(args, 'month', 1)
+    day = parseIntArg(args, 'day', 1)
+    hour = parseIntArg(args, 'hour', 0)
+    minute = parseIntArg(args, 'minute', 0)
+    second = parseIntArg(args, 'second', 0)
+    microsecond = parseIntArg(args, 'microsecond', 0)
+    tz= args['tz'] if ('tz' in args and args['tz'] != None ) else "Etc/UTC"
     logging.debug('INPUT DAE MENBERS ==> {year}/{month}/{day}-{hour}:{minute}:{second}:{microsecond}::{tz}'.format(
         year= year,
         month = month,
@@ -131,20 +189,34 @@ def getDatatimeInArgs(args):
         microsecond= microsecond,
         tzinfo=timezone(tz))
     logging.debug("Built datatime => {buildDataTime}".format(buildDataTime =buildDataTime))
-    logging.debug("========== END connect() ==========+++")
+    logging.debug("========== END objToDatatime() ==========\n")
     return buildDataTime
 
 
+"""
+@description:
+"""
 def main():
-    logging.info('++Program argument =>  {argv}  '.format(argv=argv))
+    logging.info('Program argument =>  {argv}  '.format(argv=argv))
     logging.debug('Parsed program argument => {args} '.format(args=args))
     print(mt5.account_info())
-    utc_from=getDatatimeInArgs(args)
-    rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
+
+    logging.debug('from datetime string => {date_time_str}'.format(date_time_str = args[FROM_DATE_KEY]))
+    from_datetime_obj = parseDatetimeStr(args[FROM_DATE_KEY])
+    logging.debug('from datetime obj =>  {from_datetime_obj}  '.format(from_datetime_obj=from_datetime_obj))
+    from_date_time = objToDatatime(from_datetime_obj)
+    logging.debug('from datetime =>  {from_date_time}  '.format(from_date_time=from_date_time))
+
+    logging.debug('to datetime string => {date_time_str}'.format(date_time_str = args[TO_DATE_KEY]))
+    to_datetime_obj = parseDatetimeStr(args[TO_DATE_KEY])
+    logging.debug('Datetime object =>  {to_datetime_obj}  '.format(to_datetime_obj=to_datetime_obj))
+    to_datetime = objToDatatime(to_datetime_obj)
+    logging.debug('to datetime =>  {to_datetime}  '.format(to_datetime=to_datetime))
+    """rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
 
     for rate in rates:
         print(rate)
-        print(datetime.fromtimestamp(rate[0]))
+        print(datetime.fromtimestamp(rate[0]))"""
 
 
 try:
@@ -155,10 +227,10 @@ try:
     BROCKER_SERVER = args["BROCKER_SERVER"]
     connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
     main()
-except ValueError:
-    MSG_ERROR = "ERROR => {error}".format(error =ValueError)
-    logging.critical(MSG_ERROR)
-    print(MSG_ERROR)
+except Exception as e:
+    MSG_ERROR = "ERROR => {error}".format(error =e)
+    logging.critical(str(MSG_ERROR))
+    print(str(MSG_ERROR))
 finally:
     mt5.shutdown()
 
