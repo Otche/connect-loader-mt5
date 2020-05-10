@@ -1,3 +1,4 @@
+#!/usr/bin/python3
 import MetaTrader5 as mt5root
 import MetaTrader5._core as mt5
 from os import environ
@@ -7,9 +8,6 @@ import sys
 import re
 import logging
 
-logging.basicConfig(filename='./logs/connect-loader-mt5-2.log',level=logging.DEBUG)
-
-
 YEAR_KEY = "YEAR"
 MONTH_KEY="MONTH"
 DAY_KEY="DAY"
@@ -18,6 +16,50 @@ MINUTE_KEY="MINUTE"
 SECOND_KEY="SECONDE"
 MICROSECOND_KEY="MICRO_SECOND"
 TIME_ZONE_KEY = "TIMZ_ZONE"
+LOG_FILE_PATH_KEY = "LOG_FILE_PATH"
+LOG_LEVEL_KEY = "LOG_LEVEL"
+
+""" 
+@description:
+@param argv: 
+"""
+def getArgs(argv):
+    rest = {}
+    for arg in argv:
+        entryArg = arg.split("=")
+        if(len(entryArg) != 2):
+            raise "arguments errors"
+        rest[entryArg[0].strip()] = entryArg[1].strip()
+    return rest
+
+""" 
+@description:
+@param logLevel: 
+"""
+def switchLogLevel(logLevel):
+    switcher = {
+        "DEBUG": logging.DEBUG,
+        "INFO": logging.INFO,
+        "WARNING": logging.WARNING,
+        "ERROR": logging.ERROR,
+        "CRITICAL":  logging.CRITICAL,
+    }
+    return switcher.get(logLevel, logging.DEBUG)
+
+
+argv = sys.argv[1:]
+args = getArgs(argv)
+
+logFilePath = args[LOG_FILE_PATH_KEY] if (LOG_FILE_PATH_KEY in args and args[LOG_FILE_PATH_KEY] != None ) else "connect-loader-mt5.log"
+logLevel = args[LOG_LEVEL_KEY] if (LOG_LEVEL_KEY in args and args[LOG_LEVEL_KEY] != None ) else "INFO"
+
+
+
+logging.basicConfig(
+    filename=logFilePath,
+    level=switchLogLevel(logLevel),
+    format='%(levelname)s:[%(asctime)s]: %(message)s', 
+    datefmt='%m/%d/%Y-%I:%M:%S-%p')
 
 
 """ 
@@ -36,18 +78,7 @@ def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
         raise "initialize() failed, error code =" + mt5.last_error()
     return True
 
-""" 
-@description:
-@param argv: 
-"""
-def getArgs(argv):
-    rest = {}
-    for arg in argv:
-        entryArg = arg.split("=")
-        if(len(entryArg) != 2):
-            raise "arguments errors"
-        rest[entryArg[0].strip()] = entryArg[1].strip()
-    return rest
+
 
 """
 @description:
@@ -88,19 +119,14 @@ logging.debug('This message should go to the log file')
 logging.info('So should this')
 logging.warning('And this, too')
 
-argv = sys.argv[1:]
-args = getArgs(argv)
 
 HOST = args["HOST"]
 PORT = args["PORT"]
 COMPTE_ID = int(args["COMPTE_ID"])
 COMPTE_PSW = args["COMPTE_PSW"]
 BROCKER_SERVER = args["BROCKER_SERVER"]
-
 connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
-print("***++++++")
 print(mt5.account_info())
-print("cccc")
 utc_from=getDatatimeInArgs(args)
 rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
 
