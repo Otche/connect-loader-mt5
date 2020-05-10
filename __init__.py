@@ -1,0 +1,114 @@
+import MetaTrader5 as mt5root
+import MetaTrader5._core as mt5
+from os import environ
+from datetime import datetime
+from pytz import timezone
+import sys
+import re
+import logging
+
+logging.basicConfig(filename='./logs/connect-loader-mt5-2.log',level=logging.DEBUG)
+
+
+YEAR_KEY = "YEAR"
+MONTH_KEY="MONTH"
+DAY_KEY="DAY"
+HOUR_KEY="HOUR"
+MINUTE_KEY="MINUTE"
+SECOND_KEY="SECONDE"
+MICROSECOND_KEY="MICRO_SECOND"
+TIME_ZONE_KEY = "TIMZ_ZONE"
+
+
+""" 
+@description:
+@param HOST: 
+@param PORT: 
+@param COMPTE_ID: 
+@param COMPTE_PSW: 
+@param BROCKER_SERVER: 
+"""
+def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
+    if not mt5.initialize(login=COMPTE_ID, 
+        server=BROCKER_SERVER,
+        password=COMPTE_PSW) :
+        quit()
+        raise "initialize() failed, error code =" + mt5.last_error()
+    return True
+
+""" 
+@description:
+@param argv: 
+"""
+def getArgs(argv):
+    rest = {}
+    for arg in argv:
+        entryArg = arg.split("=")
+        if(len(entryArg) != 2):
+            raise "arguments errors"
+        rest[entryArg[0].strip()] = entryArg[1].strip()
+    return rest
+
+"""
+@description:
+@param argv: 
+@param arg_key: 
+@param defaultVal: 
+"""
+def parseIntArg(args, arg_key, defaultVal):
+    return int(args[arg_key]) if (arg_key in args and args[arg_key] != None ) else defaultVal
+
+"""
+@description:
+@param args: 
+"""
+def getDatatimeInArgs(args):
+    year = parseIntArg(args, YEAR_KEY, 0)
+    if(year == 0 ):
+        raise "YEAR must be in args keys"
+    month = parseIntArg(args, MONTH_KEY, 1)
+    day = parseIntArg(args, DAY_KEY, 1)
+    hour = parseIntArg(args, HOUR_KEY, 0)
+    minute = parseIntArg(args, MINUTE_KEY, 0)
+    second = parseIntArg(args, SECOND_KEY, 0)
+    microsecond = parseIntArg(args, MICROSECOND_KEY, 0)
+    tz= args[TIME_ZONE_KEY] if (TIME_ZONE_KEY in args and args[TIME_ZONE_KEY] != None ) else "Etc/UTC"
+    return  datetime(
+        year=year,
+        month= month,
+        day= day, 
+        hour= hour,
+        minute= minute,
+        second= second,
+        microsecond= microsecond,
+        tzinfo=timezone(tz))
+
+
+logging.debug('This message should go to the log file')
+logging.info('So should this')
+logging.warning('And this, too')
+
+argv = sys.argv[1:]
+args = getArgs(argv)
+
+HOST = args["HOST"]
+PORT = args["PORT"]
+COMPTE_ID = int(args["COMPTE_ID"])
+COMPTE_PSW = args["COMPTE_PSW"]
+BROCKER_SERVER = args["BROCKER_SERVER"]
+
+connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
+print("***++++++")
+print(mt5.account_info())
+print("cccc")
+utc_from=getDatatimeInArgs(args)
+rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
+
+for rate in rates:
+    print(rate)
+    print(datetime.fromtimestamp(rate[0]))
+
+mt5.shutdown()
+
+
+
