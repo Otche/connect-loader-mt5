@@ -53,8 +53,6 @@ args = getArgs(argv)
 logFilePath = args[LOG_FILE_PATH_KEY] if (LOG_FILE_PATH_KEY in args and args[LOG_FILE_PATH_KEY] != None ) else "connect-loader-mt5.log"
 logLevel = args[LOG_LEVEL_KEY] if (LOG_LEVEL_KEY in args and args[LOG_LEVEL_KEY] != None ) else "INFO"
 
-
-
 logging.basicConfig(
     filename=logFilePath,
     level=switchLogLevel(logLevel),
@@ -71,11 +69,16 @@ logging.basicConfig(
 @param BROCKER_SERVER: 
 """
 def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
+    logging.debug("========== START connect() ==========")
     if not mt5.initialize(login=COMPTE_ID, 
         server=BROCKER_SERVER,
         password=COMPTE_PSW) :
         quit()
-        raise "initialize() failed, error code =" + mt5.last_error()
+        ERROR_MSG = "FAIL TO CONNECT INITIALIZE, ERROR CODE ==> "+mt5.last_error()
+        logging.error(ERROR_MSG)
+        raise ERROR_MSG
+    logging.debug("========== END connect() ==========")
+    logging.info("CONNECTION SUCCESS")
     return True
 
 
@@ -94,9 +97,12 @@ def parseIntArg(args, arg_key, defaultVal):
 @param args: 
 """
 def getDatatimeInArgs(args):
+    logging.debug("========== START getDatatimeInArgs() ==========")
     year = parseIntArg(args, YEAR_KEY, 0)
     if(year == 0 ):
-        raise "YEAR must be in args keys"
+        ERROR_MSG = "YEAR must be in args keys in ==> {args}  ".format(args=args)
+        logging.critical(ERROR_MSG)
+        raise ERROR_MSG
     month = parseIntArg(args, MONTH_KEY, 1)
     day = parseIntArg(args, DAY_KEY, 1)
     hour = parseIntArg(args, HOUR_KEY, 0)
@@ -104,7 +110,18 @@ def getDatatimeInArgs(args):
     second = parseIntArg(args, SECOND_KEY, 0)
     microsecond = parseIntArg(args, MICROSECOND_KEY, 0)
     tz= args[TIME_ZONE_KEY] if (TIME_ZONE_KEY in args and args[TIME_ZONE_KEY] != None ) else "Etc/UTC"
-    return  datetime(
+    logging.debug('INPUT DAE MENBERS ==> {year}/{month}/{day}-{hour}:{minute}:{second}:{microsecond}::{tz}'.format(
+        year= year,
+        month = month,
+        day = day,
+        hour = hour,
+        minute = minute,
+        second = second,
+        microsecond = microsecond,
+        tz = tz
+    ))
+
+    buildDataTime = datetime(
         year=year,
         month= month,
         day= day, 
@@ -113,28 +130,37 @@ def getDatatimeInArgs(args):
         second= second,
         microsecond= microsecond,
         tzinfo=timezone(tz))
+    logging.debug("Built datatime => {buildDataTime}".format(buildDataTime =buildDataTime))
+    logging.debug("========== END connect() ==========+++")
+    return buildDataTime
 
 
-logging.debug('This message should go to the log file')
-logging.info('So should this')
-logging.warning('And this, too')
+def main():
+    logging.info('++Program argument =>  {argv}  '.format(argv=argv))
+    logging.debug('Parsed program argument => {args} '.format(args=args))
+    print(mt5.account_info())
+    utc_from=getDatatimeInArgs(args)
+    rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
+
+    for rate in rates:
+        print(rate)
+        print(datetime.fromtimestamp(rate[0]))
 
 
-HOST = args["HOST"]
-PORT = args["PORT"]
-COMPTE_ID = int(args["COMPTE_ID"])
-COMPTE_PSW = args["COMPTE_PSW"]
-BROCKER_SERVER = args["BROCKER_SERVER"]
-connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
-print(mt5.account_info())
-utc_from=getDatatimeInArgs(args)
-rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
-
-for rate in rates:
-    print(rate)
-    print(datetime.fromtimestamp(rate[0]))
-
-mt5.shutdown()
+try:
+    HOST = args["HOST"]
+    PORT = args["PORT"]
+    COMPTE_ID = int(args["COMPTE_ID"])
+    COMPTE_PSW = args["COMPTE_PSW"]
+    BROCKER_SERVER = args["BROCKER_SERVER"]
+    connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
+    main()
+except ValueError:
+    MSG_ERROR = "ERROR => {error}".format(error =ValueError)
+    logging.critical(MSG_ERROR)
+    print(MSG_ERROR)
+finally:
+    mt5.shutdown()
 
 
 
