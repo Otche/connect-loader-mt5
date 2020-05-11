@@ -1,90 +1,51 @@
 #!/usr/bin/python3
-import MetaTrader5 as mt5root
-import MetaTrader5._core as mt5
+
 from os import environ
 from datetime import datetime
 from pytz import timezone
 import sys
 import re
-import logging
+from log import Logging
+from connectMT5 import connect, shutdown
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
 TO_DATE_KEY = "TO_DATE_TIME"
-LOG_FILE_PATH_KEY = "LOG_FILE_PATH"
-LOG_LEVEL_KEY = "LOG_LEVEL"
 
-""" 
-@description:
-@param argv: 
-"""
+
+
 def getArgs(argv):
+    """ 
+    @description:
+    @param argv: 
+    """
+    logging = Logging.getLogging()
+    logging.debug("\n")
+    logging.debug("========== START getArgs() ==========")
     rest = {}
     for arg in argv:
         enty_arg = arg.split("=")
         if(len(enty_arg) != 2):
-            raise "Arguments errors fromat ==> {enty_arg} must be KEY=VAL ".format(
+            ERROR_MSG = "Arguments errors fromat ==> {enty_arg} must be KEY=VAL ".format(
                         enty_arg = enty_arg)
+            logging.error(ERROR_MSG)
+            raise ERROR_MSG
+                        
         elmtKey = enty_arg[0].strip()
         if(elmtKey in rest) :
-            raise "Duplicate argument {elmtKey}".format(elmtKey == elmtKey)
+            ERROR_MSG = "Duplicate argument {elmtKey}".format(elmtKey == elmtKey)
+            logging.error(ERROR_MSG)
+            raise ERROR_MSG
         rest[elmtKey] = enty_arg[1].strip()
+    logging.debug("========== END getArgs() ==========\n")
     return rest
 
-""" 
-@description:
-@param logLevel: 
-"""
-def switchLogLevel(log_level_str):
-    switcher = {
-        "DEBUG": logging.DEBUG,
-        "INFO": logging.INFO,
-        "WARNING": logging.WARNING,
-        "ERROR": logging.ERROR,
-        "CRITICAL":  logging.CRITICAL,
-    }
-    return switcher.get(log_level_str, logging.DEBUG)
 
-""" 
-@description:
-@param key: 
-"""
-def checkKey(key):
+def checkKey(key, args):
+    """ 
+    @description:
+    @param argv: 
+    """
     return True if (key in args and args[key] != None ) else False
-
-argv = sys.argv[1:]
-args = getArgs(argv)
-
-log_file_path = args[LOG_FILE_PATH_KEY] if (checkKey(LOG_FILE_PATH_KEY)) else "connect-loader-mt5.log"
-log_level = args[LOG_LEVEL_KEY] if (checkKey(LOG_LEVEL_KEY)) else "INFO"
-
-logging.basicConfig(
-    filename=log_file_path,
-    level=switchLogLevel(log_level),
-    format='%(levelname)s:[%(asctime)s]: %(message)s', 
-    datefmt='%m/%d/%Y-%I:%M:%S-%p')
-
-
-""" 
-@description:
-@param HOST: 
-@param PORT: 
-@param COMPTE_ID: 
-@param COMPTE_PSW: 
-@param BROCKER_SERVER: 
-"""
-def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
-    logging.debug("\n")
-    logging.debug("========== START connect() ==========")
-    if not mt5.initialize(login=COMPTE_ID, 
-        server=BROCKER_SERVER,
-        password=COMPTE_PSW) :
-        quit()
-        ERROR_MSG = "FAIL TO CONNECT INITIALIZE, ERROR CODE ==> "+mt5.last_error()
-        logging.error(ERROR_MSG)
-        raise ERROR_MSG
-    logging.debug("========== END connect() ==========\n")
-    logging.info("CONNECTION SUCCESS")
-    return True
 
 
 
@@ -102,6 +63,7 @@ def parseIntArg(args, arg_key, defaultVal):
 @param dateArg: 
 """
 def parseDatetimeStr(date_time_str):
+    logging = Logging.getLogging()
     logging.debug("\n")
     logging.debug("========== START parseDateArg() ==========")
     END_FUNC_MSG = "========== END parseDateArg() ==========\n"
@@ -158,6 +120,7 @@ def parseDatetimeStr(date_time_str):
 @param args: 
 """
 def objToDatatime(args):
+    logging = Logging.getLogging()
     logging.debug("\n")
     logging.debug("========== START objToDatatime() ==========")
     year = parseIntArg(args, 'year', 0)
@@ -195,48 +158,4 @@ def objToDatatime(args):
     logging.debug("Built datatime => {buildDataTime}".format(buildDataTime =buildDataTime))
     logging.debug("========== END objToDatatime() ==========\n")
     return buildDataTime
-
-
-"""
-@description:
-"""
-def main():
-    logging.info('Program argument =>  {argv}  '.format(argv=argv))
-    logging.debug('Parsed program argument => {args} '.format(args=args))
-    print(mt5.account_info())
-
-    logging.debug('from datetime string => {date_time_str}'.format(date_time_str = args[FROM_DATE_KEY]))
-    from_datetime_obj = parseDatetimeStr(args[FROM_DATE_KEY])
-    logging.debug('from datetime obj =>  {from_datetime_obj}  '.format(from_datetime_obj=from_datetime_obj))
-    from_date_time = objToDatatime(from_datetime_obj)
-    logging.debug('from datetime =>  {from_date_time}  '.format(from_date_time=from_date_time))
-
-    logging.debug('to datetime string => {date_time_str}'.format(date_time_str = args[TO_DATE_KEY]))
-    to_datetime_obj = parseDatetimeStr(args[TO_DATE_KEY])
-    logging.debug('Datetime object =>  {to_datetime_obj}  '.format(to_datetime_obj=to_datetime_obj))
-    to_datetime = objToDatatime(to_datetime_obj)
-    logging.debug('to datetime =>  {to_datetime}  '.format(to_datetime=to_datetime))
-    """rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
-
-    for rate in rates:
-        print(rate)
-        print(datetime.fromtimestamp(rate[0]))"""
-
-if __name__ == "__main__":
-    try:
-        HOST = args["HOST"]
-        PORT = args["PORT"]
-        COMPTE_ID = int(args["COMPTE_ID"])
-        COMPTE_PSW = args["COMPTE_PSW"]
-        BROCKER_SERVER = args["BROCKER_SERVER"]
-        connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
-        main()
-    except Exception as e:
-        MSG_ERROR = "ERROR => {error}".format(error =e)
-        logging.critical(str(MSG_ERROR))
-        print(str(MSG_ERROR))
-    finally:
-        mt5.shutdown()
-
-
 
