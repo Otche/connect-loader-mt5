@@ -22,8 +22,12 @@ def getArgs(argv):
     for arg in argv:
         enty_arg = arg.split("=")
         if(len(enty_arg) != 2):
-            raise "arguments errors"
-        rest[enty_arg[0].strip()] = enty_arg[1].strip()
+            raise "Arguments errors fromat ==> {enty_arg} must be KEY=VAL ".format(
+                        enty_arg = enty_arg)
+        elmtKey = enty_arg[0].strip()
+        if(elmtKey in rest) :
+            raise "Duplicate argument {elmtKey}".format(elmtKey == elmtKey)
+        rest[elmtKey] = enty_arg[1].strip()
     return rest
 
 """ 
@@ -218,21 +222,21 @@ def main():
         print(rate)
         print(datetime.fromtimestamp(rate[0]))"""
 
-
-try:
-    HOST = args["HOST"]
-    PORT = args["PORT"]
-    COMPTE_ID = int(args["COMPTE_ID"])
-    COMPTE_PSW = args["COMPTE_PSW"]
-    BROCKER_SERVER = args["BROCKER_SERVER"]
-    connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
-    main()
-except Exception as e:
-    MSG_ERROR = "ERROR => {error}".format(error =e)
-    logging.critical(str(MSG_ERROR))
-    print(str(MSG_ERROR))
-finally:
-    mt5.shutdown()
+if __name__ == "__main__":
+    try:
+        HOST = args["HOST"]
+        PORT = args["PORT"]
+        COMPTE_ID = int(args["COMPTE_ID"])
+        COMPTE_PSW = args["COMPTE_PSW"]
+        BROCKER_SERVER = args["BROCKER_SERVER"]
+        connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER)
+        main()
+    except Exception as e:
+        MSG_ERROR = "ERROR => {error}".format(error =e)
+        logging.critical(str(MSG_ERROR))
+        print(str(MSG_ERROR))
+    finally:
+        mt5.shutdown()
 
 
 
