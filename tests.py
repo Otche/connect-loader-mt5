@@ -1,33 +1,59 @@
 import unittest
-from Utils import getArgs 
+import sys
+from log import Logging
+from beforeUtils import getArgs,checkKey, ArgEntryExeption, DuplicateEntryException
 
-class TestConnectLoaderMT5(unittest.TestCase):
 
+class TestUtils(unittest.TestCase):
+    def test_getArgs(self):
+        args = getArgs( ['KEY1=VAL1', 'KEY2=VAL2', 'KEY3=VAL'])
+        self.assertEqual(args['KEY1'], 'VAL1')
+        self.assertEqual(args['KEY2'], 'VAL2')
+        self.assertEqual(args['KEY3'], 'VAL')
+        self.assertEqual(len(args), 3)
+
+        with self.assertRaises(ArgEntryExeption) as cm:
+            getArgs(['KEY1=VAL1=T', 'KEY2=VAL2'])
+        self.assertEqual(str(cm.exception) ,str(ArgEntryExeption('KEY1=VAL1=T')))
+
+        with self.assertRaises(DuplicateEntryException) as cm:
+            getArgs(['KEY1=VAL1', 'KEY1=444'])
+        self.assertEqual(str(cm.exception) ,str(DuplicateEntryException('KEY1')))
+    
+
+    def test_checkKey(self):
+        args = getArgs( ['KEY1=VAL1', 'KEY2=VAL2', 'KEY3=VAL'])
+        self.assertTrue(checkKey('KEY1', args))
+        self.assertTrue(checkKey('KEY3', args))
+        self.assertFalse(checkKey('KEY4', args))
+
+
+    
+        
+
+       
+
+class TestCheckKey(unittest.TestCase):
     def test_getArgs_sucess(self):
         args = ['KEY1=VAL1', 'KEY2=VAL2']
         args = getArgs(args)
         self.assertEqual(args['KEY1'], 'VAL1')
         self.assertEqual(args['KEY2'], 'VAL2')
         self.assertEqual(len(args), 2)
+    
+    def test_getArg_exception(self):
+        with self.assertRaises(ArgEntryExeption) as cm:
+            getArgs(['KEY1=VAL1=T', 'KEY2=VAL2'])
+        self.assertEqual(str(cm.exception) ,str(ArgEntryExeption('KEY1=VAL1=T')))
 
-       
+        with self.assertRaises(DuplicateEntryException) as cm:
+            getArgs(['KEY1=VAL1', 'KEY1=444'])
+        self.assertEqual(str(cm.exception) ,str(DuplicateEntryException('KEY1')))
 
-    @unittest.expectedFailure
-    def test_getArgs_fail_format(self):
-         getArgs(['KEY2=VAL2=5'])
+
     
 
 
-    def test_isupper(self):
-        self.assertTrue('FOO'.isupper())
-        self.assertFalse('Foo'.isupper())
-
-    def test_split(self):
-        s = 'hello world'
-        self.assertEqual(s.split(), ['hello', 'world'])
-        # check that s.split fails when the separator is not a string
-        with self.assertRaises(TypeError):
-            s.split(2)
-
 if __name__ == '__main__':
+
     unittest.main()
