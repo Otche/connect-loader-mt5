@@ -18,7 +18,7 @@ class DatetimeStrFormatException(Exception):
             Exception.__init__(self, self.__ERROR_MSG)    
 
     
-def parseIntArg(args, arg_key, defaultVal):
+def parseIntArg(args, arg_key, defaultVal=0):
     """
     @description:
     @param argv: 
@@ -37,38 +37,54 @@ def parseDatetimeStr(date_time_str):
     logging.debug("\n")
     logging.debug("========== START parseDateArg() ==========")
     END_FUNC_MSG = "========== END parseDateArg() ==========\n"
+    
     rest={}
     datetime_str_format_error = DatetimeStrFormatException(date_time_str)
     logging.debug("strat parsing ...")
     datetime = date_time_str.split("|")
+
     if(len(datetime) != 1 and len(datetime) != 2 and len(datetime) != 3):
         raise datetime_str_format_error
+    
     logging.debug("parse date ...")
+    
     date = datetime[0].split("/")
     if(len(date) == 0) :
         raise DatetimeStrFormatException(date, "YEAR")
     
     if(len(date) > 3) :
         raise datetime_str_format_error
-    rest['year'] = int(date[0])
+    
+    try :
+        rest['year'] = int(date[0])
+    except Exception : 
+        raise datetime_str_format_error
     
     if(len(date) != 3):
         raise datetime_str_format_error
-    rest['month'] = int(date[1])
-    rest['day'] = int(date[2])
-    logging.debug("parse time ...")
+    
+    try :
+        rest['month'] = int(date[1])
+        rest['day'] = int(date[2])
+        logging.debug("parse time ...")
+    except Exception : 
+        raise datetime_str_format_error
     
     if(len(datetime) == 1) :
         logging.debug(END_FUNC_MSG)
         return rest
 
     time = datetime[1].split(":")
+    
     if(len(time) != 3):
         raise datetime_str_format_error
     
-    rest['hour'] = int(time[0])
-    rest['minute'] = int(time[1])
-    rest['second'] = int(time[2])
+    try :
+        rest['hour'] = int(time[0])
+        rest['minute'] = int(time[1])
+        rest['second'] = int(time[2])
+    except Exception : 
+        raise datetime_str_format_error
     
     if(len(datetime) == 2) :
         logging.debug(END_FUNC_MSG)
@@ -89,17 +105,15 @@ def objToDatatime(args):
     logging = Logging.getLogging()
     logging.debug("\n")
     logging.debug("========== START objToDatatime() ==========")
-    year = parseIntArg(args, 'year', 0)
+    year = parseIntArg(args, 'year')
     if(year == 0 ):
-        ERROR_MSG = "YEAR must be in args keys in ==> {args}  ".format(args=args)
-        logging.critical(ERROR_MSG)
-        raise ERROR_MSG
+        raise DatetimeStrFormatException(args,'YEAR')
     month = parseIntArg(args, 'month', 1)
     day = parseIntArg(args, 'day', 1)
-    hour = parseIntArg(args, 'hour', 0)
-    minute = parseIntArg(args, 'minute', 0)
-    second = parseIntArg(args, 'second', 0)
-    microsecond = parseIntArg(args, 'microsecond', 0)
+    hour = parseIntArg(args, 'hour')
+    minute = parseIntArg(args, 'minute')
+    second = parseIntArg(args, 'second')
+    microsecond = parseIntArg(args, 'microsecond')
     tz= args['tz'] if ('tz' in args and args['tz'] != None ) else "Etc/UTC"
     logging.debug('INPUT DAE MENBERS ==> {year}/{month}/{day}-{hour}:{minute}:{second}:{microsecond}::{tz}'.format(
         year= year,
