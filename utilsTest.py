@@ -1,7 +1,7 @@
 import unittest
 import sys
 from log import Logging
-from beforeUtils import getArgs,checkKey, ArgEntryExeption, DuplicateEntryException
+from utilsBeforLog import getArgs,checkKey, ArgEntryExeption, DuplicateEntryException
 
 
 class TestUtils(unittest.TestCase):
