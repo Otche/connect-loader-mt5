@@ -8,6 +8,8 @@ from connectMT5 import connect, shutdown
 from utils import parseDatetimeStr, objToDatatime
 from utilsBeforLog import  getArgs
 from log import Logging
+import MetaTrader5._core as mt5
+import MetaTrader5 as mt5root
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
 TO_DATE_KEY = "TO_DATE_TIME"
@@ -30,11 +32,12 @@ def main(args):
     logging.debug('Datetime object =>  {to_datetime_obj}  '.format(to_datetime_obj=to_datetime_obj))
     to_datetime = objToDatatime(to_datetime_obj)
     logging.debug('to datetime =>  {to_datetime}  '.format(to_datetime=to_datetime))
-    """rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, utc_from, 10)
-
+    #rates = mt5.copy_rates_from("GOLD.", mt5root.TIMEFRAME_M5, from_date_time, 10)
+    rates = mt5.copy_rates_range("GOLD.", mt5root.TIMEFRAME_M5, from_date_time, to_datetime)
+    logging.info(len(rates))
     for rate in rates:
-        print(rate)
-        print(datetime.fromtimestamp(rate[0]))"""
+        logging.info(rate)
+        logging.info(datetime.fromtimestamp(rate[0]))
 
 if __name__ == "__main__":
     try:
