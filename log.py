@@ -2,7 +2,7 @@
 import sys
 from logging import DEBUG, INFO, WARNING, ERROR, CRITICAL
 import logging
-from  beforeUtils import getArgs, checkKey
+from  utilsBeforLog import getArgs, checkKey
 
 LOG_FILE_PATH_KEY = "LOG_FILE_PATH"
 LOG_LEVEL_KEY = "LOG_LEVEL"

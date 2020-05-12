@@ -6,7 +6,7 @@ import sys
 import re
 from connectMT5 import connect, shutdown
 from utils import parseDatetimeStr, objToDatatime
-from beforeUtils import  getArgs
+from utilsBeforLog import  getArgs
 from log import Logging
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
