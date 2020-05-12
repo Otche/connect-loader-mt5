@@ -1,3 +1,4 @@
+#!/usr/bin/python3
 import MetaTrader5._core as mt5
 from log import Logging
 

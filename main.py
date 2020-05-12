@@ -1,13 +1,12 @@
 #!/usr/bin/python3
-
 from os import environ
 from datetime import datetime
 from pytz import timezone
 import sys
 import re
-
 from connectMT5 import connect, shutdown
-from utils import parseDatetimeStr, objToDatatime, getArgs
+from utils import parseDatetimeStr, objToDatatime
+from beforeUtils import  getArgs
 from log import Logging
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
