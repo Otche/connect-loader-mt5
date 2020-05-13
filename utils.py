@@ -6,6 +6,8 @@ import sys
 import re
 from log import Logging
 
+DEFAULT_TIMEZONE = "Etc/UTC"
+
 class DatetimeStrFormatException(Exception):
     """
     """
@@ -43,7 +45,7 @@ def parseDatetimeStr(date_time_str):
     logging.debug("strat parsing ...")
     datetime = date_time_str.split("|")
 
-    if(len(datetime) != 1 and len(datetime) != 2 and len(datetime) != 3):
+    if(len(datetime) != 1 and len(datetime) != 2 ):
         raise datetime_str_format_error
     
     logging.debug("parse date ...")
@@ -77,8 +79,7 @@ def parseDatetimeStr(date_time_str):
     time = datetime[1].split(":")
     
     if(len(time) != 3):
-        raise datetime_str_format_error
-    
+        raise datetime_str_format_error 
     try :
         rest['hour'] = int(time[0])
         rest['minute'] = int(time[1])
@@ -86,18 +87,10 @@ def parseDatetimeStr(date_time_str):
     except Exception : 
         raise datetime_str_format_error
     
-    if(len(datetime) == 2) :
-        logging.debug(END_FUNC_MSG)
-        return rest
-    logging.debug("parse tz ...")
-
-    rest['tz'] = datetime[2]
-    logging.debug("parseDateArg() rest => {rest} ".format(rest = rest))
-    logging.debug(END_FUNC_MSG)
     return rest
 
 
-def objToDatatime(args):
+def objToDatatime(args, tz = DEFAULT_TIMEZONE):
     """
     @description:
     @param args: 
@@ -115,7 +108,7 @@ def objToDatatime(args):
     second = parseIntArg(args, 'second')
     microsecond = parseIntArg(args, 'microsecond')
     tz= args['tz'] if ('tz' in args and args['tz'] != None ) else "Etc/UTC"
-    logging.debug('INPUT DAE MENBERS ==> {year}/{month}/{day}-{hour}:{minute}:{second}:{microsecond}::{tz}'.format(
+    logging.debug('INPUT DATETIME MENBERS ==> {year}/{month}/{day}-{hour}:{minute}:{second}:{microsecond}::{tz}'.format(
         year= year,
         month = month,
         day = day,

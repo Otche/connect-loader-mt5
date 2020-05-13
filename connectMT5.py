@@ -5,11 +5,6 @@ from datetime import datetime
 from log import Logging
 
 
-minute = 1000 * 60
-hour = minute * 60
-day = hour * 24
-week = day * 7
-month = day * 30
 
 def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
     """ @description:
@@ -77,35 +72,6 @@ def switch_TIMEFRAME(timeframe):
     return switcher.get(timeframe)
 
 
-def getInterval_TIMEFRAME(timeframe):
-    """ 
-    @description:
-    @param timeframe: 
-    """
-    logging = Logging.getLogging()
-    logging.debug("\n")
-    logging.debug("========== START getInterval_TIMEFRAME() ==========")
-    logging.debug(timeframe)
-    logging.debug(switch_TIMEFRAME(timeframe))
-    if(switch_TIMEFRAME(timeframe) == None):
-        raise Exception("undifined timeframe ==> {timeframe}".format(timeframe =timeframe))
-    
-    timeframeType = timeframe.split('_')[1]
-    logging.debug("timeframeType => {timeframeType} ".format(timeframeType = timeframeType))
-    result = None
-    if(timeframeType=='MN1'): 
-        result = month
-    elif (timeframeType=='W1'): 
-        result =  week
-    elif (timeframeType=='D1'):
-        result = day 
-    elif(timeframeType[0]=='H'):
-        result = hour * int(timeframeType[1])
-    elif(timeframeType[0]=='M'):
-        result = minute* int(timeframeType[1])
-    logging.debug('result {result}'.format(result=result))
-    logging.debug("========== END getDataRangeMT5() ==========\n")
-    return result
 
 def getDataRangeMT5(market, timeframe, from_datetime, to_datetime) :
     """ 
