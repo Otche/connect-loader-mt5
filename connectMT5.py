@@ -3,7 +3,7 @@ import MetaTrader5._core as mt5
 import MetaTrader5 as mt5root
 from datetime import datetime
 from log import Logging
-
+from utils import switch_TIMEFRAME
 
 
 def connect(HOST, PORT, COMPTE_ID, COMPTE_PSW, BROCKER_SERVER):
@@ -39,38 +39,6 @@ def shutdown() :
     mt5.shutdown()
     logging.info("SHUT DOWN MT5 SUCCESS")
     logging.debug("========== END shutdown() ==========\n")
-
-
-def switch_TIMEFRAME(timeframe):
-    """ 
-    @description:
-    @param log_level_str: 
-    """
-    switcher = {
-        "TIMEFRAME_M1": mt5root.TIMEFRAME_M1,
-        "TIMEFRAME_M2": mt5root.TIMEFRAME_M2,
-        "TIMEFRAME_M3": mt5root.TIMEFRAME_M3,
-        "TIMEFRAME_M4": mt5root.TIMEFRAME_M4,
-        "TIMEFRAME_M5": mt5root.TIMEFRAME_M5,
-        "TIMEFRAME_M6": mt5root.TIMEFRAME_M6,
-        "TIMEFRAME_M10": mt5root.TIMEFRAME_M10,
-        "TIMEFRAME_M12": mt5root.TIMEFRAME_M12,
-        "TIMEFRAME_M15": mt5root.TIMEFRAME_M15,
-        "TIMEFRAME_M20": mt5root.TIMEFRAME_M20,
-        "TIMEFRAME_M30": mt5root.TIMEFRAME_M30,
-        "TIMEFRAME_H1": mt5root.TIMEFRAME_H1,
-        "TIMEFRAME_H2": mt5root.TIMEFRAME_H2,
-        "TIMEFRAME_H4": mt5root.TIMEFRAME_H4,
-        "TIMEFRAME_H3": mt5root.TIMEFRAME_H3,
-        "TIMEFRAME_H6": mt5root.TIMEFRAME_H6,
-        "TIMEFRAME_H8": mt5root.TIMEFRAME_H8,
-        "TIMEFRAME_H12": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_D1": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_W1": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_MN1": mt5root.TIMEFRAME_MN1
-    }
-    return switcher.get(timeframe)
-
 
 
 def getDataRangeMT5(market, timeframe, from_datetime, to_datetime) :

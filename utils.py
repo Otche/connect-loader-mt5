@@ -4,9 +4,15 @@ from datetime import datetime
 from pytz import timezone
 import sys
 import re
+import MetaTrader5 as mt5root
 from log import Logging
 
 DEFAULT_TIMEZONE = "Etc/UTC"
+MINUTE =  60#1000 * 60
+HOUR = MINUTE * 60
+DAY = HOUR * 24
+WEEK = DAY * 7
+MONTH = DAY * 30
 
 class DatetimeStrFormatException(Exception):
     """
@@ -133,3 +139,63 @@ def objToDatatime(args, tz = DEFAULT_TIMEZONE):
     logging.debug("========== END objToDatatime() ==========\n")
     return buildDataTime
 
+
+def switch_TIMEFRAME(timeframe):
+    """ 
+    @description:
+    @param log_level_str: 
+    """
+    switcher = {
+        "TIMEFRAME_M1": mt5root.TIMEFRAME_M1,
+        "TIMEFRAME_M2": mt5root.TIMEFRAME_M2,
+        "TIMEFRAME_M3": mt5root.TIMEFRAME_M3,
+        "TIMEFRAME_M4": mt5root.TIMEFRAME_M4,
+        "TIMEFRAME_M5": mt5root.TIMEFRAME_M5,
+        "TIMEFRAME_M6": mt5root.TIMEFRAME_M6,
+        "TIMEFRAME_M10": mt5root.TIMEFRAME_M10,
+        "TIMEFRAME_M12": mt5root.TIMEFRAME_M12,
+        "TIMEFRAME_M15": mt5root.TIMEFRAME_M15,
+        "TIMEFRAME_M20": mt5root.TIMEFRAME_M20,
+        "TIMEFRAME_M30": mt5root.TIMEFRAME_M30,
+        "TIMEFRAME_H1": mt5root.TIMEFRAME_H1,
+        "TIMEFRAME_H2": mt5root.TIMEFRAME_H2,
+        "TIMEFRAME_H4": mt5root.TIMEFRAME_H4,
+        "TIMEFRAME_H3": mt5root.TIMEFRAME_H3,
+        "TIMEFRAME_H6": mt5root.TIMEFRAME_H6,
+        "TIMEFRAME_H8": mt5root.TIMEFRAME_H8,
+        "TIMEFRAME_H12": mt5root.TIMEFRAME_H12,
+        "TIMEFRAME_D1": mt5root.TIMEFRAME_H12,
+        "TIMEFRAME_W1": mt5root.TIMEFRAME_H12,
+        "TIMEFRAME_MN1": mt5root.TIMEFRAME_MN1
+    }
+    return switcher.get(timeframe)
+
+def getInterval_TIMEFRAME(timeframe):
+    """ 
+    @description:
+    @param timeframe: 
+    """
+    logging = Logging.getLogging()
+    logging.debug("\n")
+    logging.debug("========== START getInterval_TIMEFRAME() ==========")
+    logging.debug(timeframe)
+    if(switch_TIMEFRAME(timeframe) == None):
+        raise Exception("undifined timeframe ==> {timeframe}".format(timeframe =timeframe))
+    
+    timeframeType = timeframe.split('_')[1]
+    logging.debug("timeframeType => {timeframeType} ".format(timeframeType = timeframeType))
+    result = None
+    if(timeframeType=='MN1'): 
+        result = MONTH
+    elif (timeframeType=='W1'): 
+        result =  WEEK
+    elif (timeframeType=='D1'):
+        result = DAY 
+    elif(timeframeType[0]=='H'):
+        result = HOUR * int(timeframeType[1])
+    elif(timeframeType[0]=='M'):
+        result = MINUTE * int(timeframeType[1])
+    logging.debug('result {result}'.format(result=result))
+    logging.debug("========== END getDataRangeMT5() ==========\n")
+    return result
+   

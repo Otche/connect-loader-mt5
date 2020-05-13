@@ -5,57 +5,13 @@ from pytz import timezone
 import sys
 import re
 from connectMT5 import connect, shutdown, getDataRangeMT5,  switch_TIMEFRAME
-from utils import parseDatetimeStr, objToDatatime, DEFAULT_TIMEZONE
+from utils import parseDatetimeStr, objToDatatime, getInterval_TIMEFRAME, DEFAULT_TIMEZONE
 from utilsBeforLog import  getArgs, checkKey
 from log import Logging
 
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
 TO_DATE_KEY = "TO_DATE_TIME"
-MINUTE =  60#1000 * 60
-HOUR = MINUTE * 60
-DAY = HOUR * 24
-WEEK = DAY * 7
-MONTH = DAY * 30
-
-
-def getInterval_TIMEFRAME(timeframe):
-    """ 
-    @description:
-    @param timeframe: 
-    """
-    logging = Logging.getLogging()
-    logging.debug("\n")
-    logging.debug("========== START getInterval_TIMEFRAME() ==========")
-    logging.debug(timeframe)
-    if(switch_TIMEFRAME(timeframe) == None):
-        raise Exception("undifined timeframe ==> {timeframe}".format(timeframe =timeframe))
-    
-    timeframeType = timeframe.split('_')[1]
-    logging.debug("timeframeType => {timeframeType} ".format(timeframeType = timeframeType))
-    result = None
-    if(timeframeType=='MN1'): 
-        result = MONTH
-    elif (timeframeType=='W1'): 
-        result =  WEEK
-    elif (timeframeType=='D1'):
-        result = DAY 
-    elif(timeframeType[0]=='H'):
-        result = HOUR * int(timeframeType[1])
-    elif(timeframeType[0]=='M'):
-        result = MINUTE * int(timeframeType[1])
-    logging.debug('result {result}'.format(result=result))
-    logging.debug("========== END getDataRangeMT5() ==========\n")
-    return result
-   
-
-def buildIntervals(from_datetime, to_datetime, timeframe, maxPageSize):
-
-
-    pass    
-
-
-
 
 if __name__ == "__main__":
     try:
