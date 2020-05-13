@@ -7,12 +7,39 @@ import re
 import MetaTrader5 as mt5root
 from log import Logging
 
+
+
 DEFAULT_TIMEZONE = "Etc/UTC"
 MINUTE =  60#1000 * 60
 HOUR = MINUTE * 60
 DAY = HOUR * 24
 WEEK = DAY * 7
 MONTH = DAY * 30
+
+
+switcher = {
+    "TIMEFRAME_M1": mt5root.TIMEFRAME_M1,
+    "TIMEFRAME_M2": mt5root.TIMEFRAME_M2,
+    "TIMEFRAME_M3": mt5root.TIMEFRAME_M3,
+    "TIMEFRAME_M4": mt5root.TIMEFRAME_M4,
+    "TIMEFRAME_M5": mt5root.TIMEFRAME_M5,
+    "TIMEFRAME_M6": mt5root.TIMEFRAME_M6,
+    "TIMEFRAME_M10": mt5root.TIMEFRAME_M10,
+    "TIMEFRAME_M12": mt5root.TIMEFRAME_M12,
+    "TIMEFRAME_M15": mt5root.TIMEFRAME_M15,
+    "TIMEFRAME_M20": mt5root.TIMEFRAME_M20,
+    "TIMEFRAME_M30": mt5root.TIMEFRAME_M30,
+    "TIMEFRAME_H1": mt5root.TIMEFRAME_H1,
+    "TIMEFRAME_H2": mt5root.TIMEFRAME_H2,
+    "TIMEFRAME_H3": mt5root.TIMEFRAME_H3,
+    "TIMEFRAME_H4": mt5root.TIMEFRAME_H4,
+    "TIMEFRAME_H6": mt5root.TIMEFRAME_H6,
+    "TIMEFRAME_H8": mt5root.TIMEFRAME_H8,
+    "TIMEFRAME_H12": mt5root.TIMEFRAME_H12,
+    "TIMEFRAME_D1": mt5root.TIMEFRAME_D1,
+    "TIMEFRAME_W1": mt5root.TIMEFRAME_W1,
+    "TIMEFRAME_MN1": mt5root.TIMEFRAME_MN1
+}
 
 class DatetimeStrFormatException(Exception):
     """
@@ -23,7 +50,15 @@ class DatetimeStrFormatException(Exception):
             Exception.__init__(self, self.__ERROR_MSG)    
         elif(errorType == "YEAR"):
             self.__ERROR_MSG = "YEAR must be in args keys in ==> {date_time_str}  ".format(date_time_str=date_time_str)
-            Exception.__init__(self, self.__ERROR_MSG)    
+            Exception.__init__(self, self.__ERROR_MSG)   
+
+
+class UndifinedTimeframe(Exception):
+    def __init__(self, timeframe):
+        self.__ERROR_MSG = "undifined timeframe ==> {timeframe} ==> must be ".format(timeframe =timeframe)
+        Exception.__init__(self, self.__ERROR_MSG) 
+
+
 
     
 def parseIntArg(args, arg_key, defaultVal=0):
@@ -145,29 +180,7 @@ def switch_TIMEFRAME(timeframe):
     @description:
     @param log_level_str: 
     """
-    switcher = {
-        "TIMEFRAME_M1": mt5root.TIMEFRAME_M1,
-        "TIMEFRAME_M2": mt5root.TIMEFRAME_M2,
-        "TIMEFRAME_M3": mt5root.TIMEFRAME_M3,
-        "TIMEFRAME_M4": mt5root.TIMEFRAME_M4,
-        "TIMEFRAME_M5": mt5root.TIMEFRAME_M5,
-        "TIMEFRAME_M6": mt5root.TIMEFRAME_M6,
-        "TIMEFRAME_M10": mt5root.TIMEFRAME_M10,
-        "TIMEFRAME_M12": mt5root.TIMEFRAME_M12,
-        "TIMEFRAME_M15": mt5root.TIMEFRAME_M15,
-        "TIMEFRAME_M20": mt5root.TIMEFRAME_M20,
-        "TIMEFRAME_M30": mt5root.TIMEFRAME_M30,
-        "TIMEFRAME_H1": mt5root.TIMEFRAME_H1,
-        "TIMEFRAME_H2": mt5root.TIMEFRAME_H2,
-        "TIMEFRAME_H4": mt5root.TIMEFRAME_H4,
-        "TIMEFRAME_H3": mt5root.TIMEFRAME_H3,
-        "TIMEFRAME_H6": mt5root.TIMEFRAME_H6,
-        "TIMEFRAME_H8": mt5root.TIMEFRAME_H8,
-        "TIMEFRAME_H12": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_D1": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_W1": mt5root.TIMEFRAME_H12,
-        "TIMEFRAME_MN1": mt5root.TIMEFRAME_MN1
-    }
+    
     return switcher.get(timeframe)
 
 def getInterval_TIMEFRAME(timeframe):
@@ -180,7 +193,7 @@ def getInterval_TIMEFRAME(timeframe):
     logging.debug("========== START getInterval_TIMEFRAME() ==========")
     logging.debug(timeframe)
     if(switch_TIMEFRAME(timeframe) == None):
-        raise Exception("undifined timeframe ==> {timeframe}".format(timeframe =timeframe))
+        raise UndifinedTimeframe(timeframe =timeframe)
     
     timeframeType = timeframe.split('_')[1]
     logging.debug("timeframeType => {timeframeType} ".format(timeframeType = timeframeType))
@@ -199,3 +212,27 @@ def getInterval_TIMEFRAME(timeframe):
     logging.debug("========== END getDataRangeMT5() ==========\n")
     return result
    
+
+def buildRangePageIntervals(fromDatetime, toDatetime, maxResultPageSize, timeframe, tz ):
+    """ 
+    @description:
+    @param fromDatetime: 
+    @param toDatetime: 
+    @param maxResultPageSize: 
+    @param timeframe: 
+    @param tz: 
+    """
+    itervalUnit = getInterval_TIMEFRAME(timeframe)
+    from_ts = datetime.timestamp(fromDatetime)
+    to_ts = datetime.timestamp(toDatetime)
+    
+    yield fromDatetime
+    
+    while(True):
+        from_ts+= itervalUnit*maxResultPageSize
+        if(from_ts < to_ts):
+            yield datetime.fromtimestamp(itervalUnit, tz=tz)
+        else:
+            yield toDatetime
+            break
+    
