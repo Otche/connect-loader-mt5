@@ -5,7 +5,7 @@ from pytz import timezone
 import sys
 import re
 from connectMT5 import connect, shutdown, getDataRangeMT5,  switch_TIMEFRAME
-from utils import parseDatetimeStr, objToDatatime, getInterval_TIMEFRAME, DEFAULT_TIMEZONE
+from utils import parseDatetimeStr, objToDatatime, getTimeframeIntervalUnit, DEFAULT_TIMEZONE
 from utilsBeforLog import  getArgs, checkKey
 from log import Logging
 
@@ -42,9 +42,9 @@ if __name__ == "__main__":
         to_datetime = objToDatatime(to_datetime_obj, TIMEZONE)
         logging.debug('to datetime =>  {to_datetime}  '.format(to_datetime=to_datetime))
 
-        logging.info(getInterval_TIMEFRAME(args["TIMEFRAME"]))
+        logging.info(getTimeframeIntervalUnit(args["TIMEFRAME"]))
         """ts = datetime.timestamp(from_datetime)
-        ts+= getInterval_TIMEFRAME(args["TIMEFRAME"])
+        ts+= getTimeframeIntervalUnit(args["TIMEFRAME"])
         dt_object = datetime.fromtimestamp(ts, tz=timezone("Etc/UTC"))
         logging.info("====>>>dt_object {dt_object} ".format(dt_object = dt_object))"""
         getDataRangeMT5(args["MARKET"], args["TIMEFRAME"], from_datetime, to_datetime)

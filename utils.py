@@ -183,14 +183,14 @@ def switch_TIMEFRAME(timeframe):
     
     return switcher.get(timeframe)
 
-def getInterval_TIMEFRAME(timeframe):
+def getTimeframeIntervalUnit(timeframe):
     """ 
     @description:
     @param timeframe: 
     """
     logging = Logging.getLogging()
     logging.debug("\n")
-    logging.debug("========== START getInterval_TIMEFRAME() ==========")
+    logging.debug("========== START getTimeframeIntervalUnit() ==========")
     logging.debug(timeframe)
     if(switch_TIMEFRAME(timeframe) == None):
         raise UndifinedTimeframe(timeframe =timeframe)
@@ -209,7 +209,7 @@ def getInterval_TIMEFRAME(timeframe):
     elif(timeframeType[0]=='M'):
         result = MINUTE * int(timeframeType[1])
     logging.debug('result {result}'.format(result=result))
-    logging.debug("========== END getDataRangeMT5() ==========\n")
+    logging.debug("========== END getTimeframeIntervalUnit() ==========\n")
     return result
    
 
@@ -222,7 +222,7 @@ def buildRangePageIntervals(fromDatetime, toDatetime, maxResultPageSize, timefra
     @param timeframe: 
     @param tz: 
     """
-    itervalUnit = getInterval_TIMEFRAME(timeframe)
+    itervalUnit = getTimeframeIntervalUnit(timeframe)
     from_ts = datetime.timestamp(fromDatetime)
     to_ts = datetime.timestamp(toDatetime)
     

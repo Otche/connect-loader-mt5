@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 import unittest
 import sys
-from log import Logging
 from utilsBeforLog import getArgs,checkKey, ArgEntryExeption, DuplicateEntryException
-from utils import parseIntArg, objToDatatime, parseDatetimeStr, DatetimeStrFormatException
+from utils import parseIntArg, objToDatatime, parseDatetimeStr, DatetimeStrFormatException, switch_TIMEFRAME,  getTimeframeIntervalUnit
 from datetime import datetime
 from pytz import timezone
+import MetaTrader5 as mt5root
 
 class TestUtils(unittest.TestCase):
     def test_getArgs(self):
@@ -61,6 +61,28 @@ class TestUtils(unittest.TestCase):
         dt = objToDatatime(parseDatetimeStr("2020/01/4|10:11:12"))
         local_datetime = datetime(year = 2020, month= 1, day= 4 , hour=10 , minute = 11, second = 12,  tzinfo=timezone("Etc/UTC"))
         self.assertEqual(str(dt), str(local_datetime))
+
+    
+    def test_switch_TIMEFRAME(self):
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_M1'), mt5root.TIMEFRAME_M1)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_M3'), mt5root.TIMEFRAME_M3)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_M10'), mt5root.TIMEFRAME_M10)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_H1'), mt5root.TIMEFRAME_H1)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_H4'), mt5root.TIMEFRAME_H4)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_D1'), mt5root.TIMEFRAME_D1)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_W1'), mt5root.TIMEFRAME_W1)
+        self.assertEqual(switch_TIMEFRAME('TIMEFRAME_MN1'), mt5root.TIMEFRAME_MN1)
+
+    
+    def test_getTimeframeIntervalUnit(self):
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_M1'), 60)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_M4'), 60*4)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_H4'), 60*60*4)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_H8'), 60*60*8)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_D1'), 60*60*24)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_W1'), 60*60*24*7)
+        self.assertEqual(getTimeframeIntervalUnit('TIMEFRAME_MN1'), 60*60*24*30)
+
 
 
 
