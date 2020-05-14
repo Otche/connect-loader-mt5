@@ -205,9 +205,9 @@ def getTimeframeIntervalUnit(timeframe):
     elif (timeframeType=='D1'):
         result = DAY 
     elif(timeframeType[0]=='H'):
-        result = HOUR * int(timeframeType[1])
+        result = HOUR * int(timeframeType[1:])
     elif(timeframeType[0]=='M'):
-        result = MINUTE * int(timeframeType[1])
+        result = MINUTE * int(timeframeType[1:])
     logging.debug('result {result}'.format(result=result))
     logging.debug("========== END getTimeframeIntervalUnit() ==========\n")
     return result
@@ -231,7 +231,7 @@ def buildRangePageIntervals(fromDatetime, toDatetime, maxResultPageSize, timefra
     while(True):
         from_ts+= itervalUnit*maxResultPageSize
         if(from_ts < to_ts):
-            yield datetime.fromtimestamp(itervalUnit, tz=tz)
+            yield datetime.fromtimestamp(from_ts, tz= timezone(tz))
         else:
             yield toDatetime
             break
