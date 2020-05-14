@@ -235,4 +235,3 @@ def buildRangePageIntervals(fromDatetime, toDatetime, maxResultPageSize, timefra
         else:
             yield toDatetime
             break
-    
