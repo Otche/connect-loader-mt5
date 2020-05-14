@@ -56,7 +56,16 @@ def getDataRangeMT5(market, timeframe, from_datetime, to_datetime) :
     logging.info("result length for {market} with {timeframe} from {from_datetime} to {to_datetime} is {length} ".format(
         market=market, timeframe=timeframe, from_datetime=from_datetime, to_datetime= to_datetime, length=len(rates)))
     for rate in rates:
-        logging.info(rate)
-        logging.info(datetime.fromtimestamp(rate[0]))
+        yield {
+            'timestamp': int(rate[0]),
+            'open': float(rate[1]),
+            'high': float(rate[2]),
+            'low': float(rate[3]),
+            'close': float(rate[4]),
+            'tick_volume': int(rate[5]),
+            'spread': int(rate[6]), 
+            'real_volume': int(rate[7])
+        }
+        #logging.info(datetime.fromtimestamp(rate[0]))
     logging.debug("========== END getDataRangeMT5() ==========\n")
     

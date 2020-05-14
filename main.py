@@ -5,9 +5,10 @@ from pytz import timezone
 import sys
 import re
 from connectMT5 import connect, shutdown, getDataRangeMT5,  switch_TIMEFRAME
-from utils import parseDatetimeStr, objToDatatime, getTimeframeIntervalUnit, DEFAULT_TIMEZONE
+from utils import parseDatetimeStr, objToDatatime, getTimeframeIntervalUnit,buildRangePageIntervals, DEFAULT_TIMEZONE
 from utilsBeforLog import  getArgs, checkKey
 from log import Logging
+import json
 
 
 FROM_DATE_KEY = "FROM_DATE_TIME"
@@ -43,11 +44,14 @@ if __name__ == "__main__":
         logging.debug('to datetime =>  {to_datetime}  '.format(to_datetime=to_datetime))
 
         logging.info(getTimeframeIntervalUnit(args["TIMEFRAME"]))
-        """ts = datetime.timestamp(from_datetime)
-        ts+= getTimeframeIntervalUnit(args["TIMEFRAME"])
-        dt_object = datetime.fromtimestamp(ts, tz=timezone("Etc/UTC"))
-        logging.info("====>>>dt_object {dt_object} ".format(dt_object = dt_object))"""
-        getDataRangeMT5(args["MARKET"], args["TIMEFRAME"], from_datetime, to_datetime)
+        iter = buildRangePageIntervals(from_datetime, to_datetime, 
+            maxResultPageSize = 100 , timeframe= args["TIMEFRAME"],tz= DEFAULT_TIMEZONE )
+        lst = list(iter)
+        for index in range(0, len(lst)-1):
+            _data = getDataRangeMT5(args["MARKET"], args["TIMEFRAME"], lst[index], lst[index+1])
+            list_data = list(_data)
+            print(json.dumps(list_data))
+            
     except Exception as e:
         MSG_ERROR = "ERROR => {error}".format(error =e)
         logging.critical(str(MSG_ERROR))
